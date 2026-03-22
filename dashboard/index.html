@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LSG Capital Stack Stress Testing Dashboard</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/recharts@2.10.3/umd/Recharts.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="data.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; }
+    .verdict-HARD_PASS { background: #14532d; color: #86efac; border: 1px solid #16a34a; }
+    .verdict-CONDITIONAL { background: #78350f; color: #fcd34d; border: 1px solid #d97706; }
+    .verdict-HARD_FAIL { background: #7f1d1d; color: #fca5a5; border: 1px solid #dc2626; }
+    .metric-card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 16px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    const { useState, useEffect } = React;
+    const {
+      BarChart, Bar, LineChart, Line, AreaChart, Area,
+      XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
+      ReferenceLine, Cell, ScatterChart, Scatter
+    } = Recharts;
+
+    const D = DASHBOARD_DATA;
+    const fmtDollar = v => '$' + Math.round(v).toLocaleString();
+    const fmtPct = v => (typeof v === 'number' ? v.toFixed(1) : v) + '%';
+    const fmtX = v => v.toFixed(2) + 'x';
+
+    const COLORS = {
+      senior_debt: '#1d4ed8', seller_equity: '#15803d', seller_note: '#7c3aed',
+      product_b: '#dc2626', product_a: '#ea580c',
+      HARD_PASS: '#4ade80', CONDITIONAL: '#fbbf24', HARD_FAIL: '#f87171',
+      base: '#60a5fa', conservative: '#4ade80', stress: '#fbbf24', severe: '#f87171',
+    };
+
+    // ── Verdict Badge ──────────────────────────────────────────────────────────
+    function VerdictBadge({ verdict }) {
+      return React.createElement('span', {
+        className: 'px-3 py-1 rounded-full text-sm font-bold verdict-' + verdict
+      }, verdict.replace('_', ' '));
+    }
+
+    // ── Capital Stack Chart ────────────────────────────────────────────────────
+    function CapitalStackChart() {
+      const barColors = ['#1d4ed8', '#15803d', '#7c3aed', '#dc2626', '#ea580c'];
+      return React.createElement('div', { className: 'card' },
+        React.createElement('h3', { className: 'text-lg font-semibold mb-4 text-slate-200' }, 'Capital Stack'),
+        React.createElement(ResponsiveContainer, { width: '100%', height: 300 },
+          React.createElement(BarChart, { data: [{ name: D.deal_name, ...Object.fromEntries(D.capital_stack.map(c => [c.name, c.value])) }] },
+            React.createElement(CartesianGrid, { strokeDasharray: '3 3', stroke: '#334155' }),
+            React.createElement(XAxis, { dataKey: 'name', stroke: '#94a3b8' }),
+            React.createElement(YAxis, { stroke: '#94a3b8', tickFormatter: v => '$' + (v/1e6).toFixed(1) + 'M' }),
+            React.createElement(Tooltip, { formatter: (v, n) => [fmtDollar(v), n], contentStyle: { background: '#1e293b', border: '1px solid #334155' } }),
+            React.createElement(Legend),
+            ...D.capital_stack.map((c, i) =>
+              React.createElement(Bar, { key: c.name, dataKey: c.name, stackId: 'a', fill: barColors[i], name: c.name })
+            )
+          )
+        )
+      );
+    }
+
+    // ── Product B Timeline ────────────────────────────────────────────────────
+    function ProductBTimelineChart() {
+      return React.createElement('div', { className: 'card' },
+        React.createElement('h3', { className: 'text-lg font-semibold mb-4 text-slate-200' }, 'Product B Timeline'),
+        React.createElement(ResponsiveContainer, { width: '100%', height: 300 },
+          React.createElement(AreaChart, { data: D.product_b_timeline },
+            React.createElement(CartesianGrid, { strokeDasharray: '3 3', stroke: '#334155' }),
+            React.createElement(XAxis, { dataKey: 'month', stroke: '#94a3b8', label: { value: 'Month', position: 'insideBottom', offset: -5, fill: '#94a3b8' } }),
+            React.createElement(YAxis, { stroke: '#94a3b8', tickFormatter: v => v + '%', domain: [0, 40] }),
+            React.createElement(Tooltip, { formatter: (v) => [v.toFixed(1) + '%', 'Product B % Equity'], contentStyle: { background: '#1e293b', border: '1px solid #334155' } }),
+            React.createElement(ReferenceLine, { y: 30, stroke: '#ef4444', strokeDasharray: '6 3', label: { value: '30% Cap', fill: '#ef4444', fontSize: 11 } }),
+            React.createElement(ReferenceLine, { y: 25, stroke: '#f59e0b', strokeDasharray: '4 4', label: { value: '25% Warning', fill: '#f59e0b', fontSize: 11 } }),
+            React.createElement(Area, { type: 'monotone', dataKey: 'pct_equity', stroke: '#dc2626', fill: 'rgba(220,38,38,0.2)', name: 'Product B %' })
+          )
+        )
+      );
+    }
+
+    // ── FCF Waterfall ─────────────────────────────────────────────────────────
+    function FCFWaterfallChart() {
+      const data = D.fcf_waterfall.slice(0, 24);
+      return React.createElement('div', { className: 'card' },
+        React.createElement('h3', { className: 'text-lg font-semibold mb-4 text-slate-200' }, 'Monthly FCF Waterfall (24 Months)'),
+        React.createElement(ResponsiveContainer, { width: '100%', height: 320 },
+          React.createElement(BarChart, { data },
+            React.createElement(CartesianGrid, { strokeDasharray: '3 3', stroke: '#334155' }),
+            React.createElement(XAxis, { dataKey: 'month', stroke: '#94a3b8' }),
+            React.createElement(YAxis, { stroke: '#94a3b8', tickFormatter: v => '$' + (v/1000).toFixed(0) + 'K' }),
+            React.createElement(Tooltip, { formatter: (v, n) => [fmtDollar(v), n], contentStyle: { background: '#1e293b', border: '1px solid #334155' } }),
+            React.createElement(Legend),
+            React.createElement(Bar, { dataKey: 'ebitda', name: 'EBITDA', fill: '#3b82f6', stackId: 'a' }),
+            React.createElement(Bar, { dataKey: 'senior_debt_service', name: 'Debt Service', fill: '#1d4ed8', stackId: 'b' }),
+            React.createElement(Bar, { dataKey: 'capex', name: 'CapEx', fill: '#7c3aed', stackId: 'b' }),
+            React.createElement(Bar, { dataKey: 'taxes', name: 'Taxes', fill: '#64748b', stackId: 'b' }),
+            React.createElement(Line, { type: 'monotone', dataKey: 'lsg_fcf', name: 'LSG FCF', stroke: '#4ade80', strokeWidth: 2, dot: false })
+          )
+        )
+      );
+    }
+
+    // ── Scenario Comparison ───────────────────────────────────────────────────
+    function ScenarioChart() {
+      const verdictColor = { HARD_PASS: '#4ade80', CONDITIONAL: '#fbbf24', HARD_FAIL: '#f87171' };
+      return React.createElement('div', { className: 'card' },
+        React.createElement('h3', { className: 'text-lg font-semibold mb-4 text-slate-200' }, 'Scenario Analysis'),
+        React.createElement('div', { className: 'overflow-x-auto' },
+          React.createElement('table', { className: 'w-full text-sm' },
+            React.createElement('thead', null,
+              React.createElement('tr', { className: 'border-b border-slate-700' },
+                ['Scenario','Growth','Verdict','Repay?','Surplus/Shortfall','FCF 36mo'].map(h =>
+                  React.createElement('th', { key: h, className: 'text-left py-2 pr-4 text-slate-400' }, h)
+                )
+              )
+            ),
+            React.createElement('tbody', null,
+              D.scenarios.map(s =>
+                React.createElement('tr', { key: s.name, className: 'border-b border-slate-800' },
+                  React.createElement('td', { className: 'py-2 pr-4 font-medium' }, s.name),
+                  React.createElement('td', { className: 'py-2 pr-4' }, fmtPct(s.growth_rate)),
+                  React.createElement('td', { className: 'py-2 pr-4' },
+                    React.createElement('span', { style: { color: verdictColor[s.verdict] } }, s.verdict.replace('_', ' '))
+                  ),
+                  React.createElement('td', { className: 'py-2 pr-4', style: { color: s.can_repay ? '#4ade80' : '#f87171' } }, s.can_repay ? '✓' : '✗'),
+                  React.createElement('td', { className: 'py-2 pr-4', style: { color: s.can_repay ? '#4ade80' : '#f87171' } },
+                    s.can_repay ? fmtDollar(s.surplus) : '-' + fmtDollar(s.shortfall)
+                  ),
+                  React.createElement('td', { className: 'py-2' }, fmtDollar(s.fcf_36mo))
+                )
+              )
+            )
+          )
+        )
+      );
+    }
+
+    // ── Portfolio Growth Chart ────────────────────────────────────────────────
+    function PortfolioChart() {
+      return React.createElement('div', { className: 'card' },
+        React.createElement('h3', { className: 'text-lg font-semibold mb-4 text-slate-200' }, 'Portfolio Growth (Base Scenario)'),
+        React.createElement(ResponsiveContainer, { width: '100%', height: 300 },
+          React.createElement(LineChart, { data: D.portfolio },
+            React.createElement(CartesianGrid, { strokeDasharray: '3 3', stroke: '#334155' }),
+            React.createElement(XAxis, { dataKey: 'month', stroke: '#94a3b8' }),
+            React.createElement(YAxis, { yAxisId: 'left', stroke: '#94a3b8', tickFormatter: v => '$' + (v/1e6).toFixed(1) + 'M' }),
+            React.createElement(YAxis, { yAxisId: 'right', orientation: 'right', stroke: '#94a3b8', tickFormatter: v => v + '%' }),
+            React.createElement(Tooltip, { formatter: (v, n) => n.includes('%') ? [v.toFixed(1)+'%', n] : [fmtDollar(v), n], contentStyle: { background: '#1e293b', border: '1px solid #334155' } }),
+            React.createElement(Legend),
+            React.createElement(Line, { yAxisId: 'left', type: 'monotone', dataKey: 'portfolio_ebitda', name: 'EBITDA', stroke: '#60a5fa', strokeWidth: 2, dot: false }),
+            React.createElement(Line, { yAxisId: 'left', type: 'monotone', dataKey: 'portfolio_fcf', name: 'FCF', stroke: '#4ade80', strokeWidth: 2, dot: false }),
+            React.createElement(Line, { yAxisId: 'right', type: 'monotone', dataKey: 'product_b_pct_equity', name: 'Product B %', stroke: '#dc2626', strokeWidth: 2, dot: false, strokeDasharray: '5 5' }),
+            React.createElement(ReferenceLine, { yAxisId: 'right', y: 30, stroke: '#ef4444', strokeDasharray: '4 4' })
+          )
+        )
+      );
+    }
+
+    // ── Sensitivity Heatmap ───────────────────────────────────────────────────
+    function SensitivityHeatmap() {
+      const growths = [...new Set(D.sensitivity.map(d => d.growth_rate))].sort((a,b)=>a-b);
+      const timings = [...new Set(D.sensitivity.map(d => d.refi_timing))].sort((a,b)=>a-b);
+      const map = {};
+      D.sensitivity.forEach(d => { map[d.growth_rate + '_' + d.refi_timing] = d.verdict; });
+      const cellColor = v => ({ HARD_PASS: '#14532d', CONDITIONAL: '#78350f', HARD_FAIL: '#7f1d1d' }[v] || '#1e293b');
+      const cellText = v => ({ HARD_PASS: '#4ade80', CONDITIONAL: '#fbbf24', HARD_FAIL: '#f87171' }[v] || '#fff');
+      return React.createElement('div', { className: 'card' },
+        React.createElement('h3', { className: 'text-lg font-semibold mb-4 text-slate-200' }, 'Sensitivity: Growth vs Refi Timing'),
+        React.createElement('div', { className: 'overflow-x-auto' },
+          React.createElement('table', { className: 'text-xs' },
+            React.createElement('thead', null,
+              React.createElement('tr', null,
+                React.createElement('th', { className: 'pr-3 text-slate-400 text-right' }, 'Growth \ Timing'),
+                ...timings.map(t => React.createElement('th', { key: t, className: 'px-3 py-1 text-slate-400' }, 'M' + t))
+              )
+            ),
+            React.createElement('tbody', null,
+              growths.map(g =>
+                React.createElement('tr', { key: g },
+                  React.createElement('td', { className: 'pr-3 text-right text-slate-400 font-mono' }, g + '%'),
+                  ...timings.map(t => {
+                    const v = map[g + '_' + t] || 'UNKNOWN';
+                    const label = { HARD_PASS: 'PASS', CONDITIONAL: 'COND', HARD_FAIL: 'FAIL' }[v] || '?';
+                    return React.createElement('td', {
+                      key: t,
+                      className: 'px-3 py-2 text-center font-bold rounded m-0.5',
+                      style: { background: cellColor(v), color: cellText(v) }
+                    }, label);
+                  })
+                )
+              )
+            )
+          )
+        )
+      );
+    }
+
+    // ── Main Dashboard ────────────────────────────────────────────────────────
+    function Dashboard() {
+      const verdictBg = { HARD_PASS: '#14532d', CONDITIONAL: '#78350f', HARD_FAIL: '#7f1d1d' };
+      return React.createElement('div', { className: 'min-h-screen p-6' },
+        // Header
+        React.createElement('div', { className: 'mb-8' },
+          React.createElement('h1', { className: 'text-3xl font-bold text-white mb-1' },
+            'LSG Capital Stack Stress Testing Dashboard'
+          ),
+          React.createElement('p', { className: 'text-slate-400' }, 'Deal: ' + D.deal_name)
+        ),
+
+        // Verdict + Key Metrics
+        React.createElement('div', { className: 'grid grid-cols-2 md:grid-cols-5 gap-4 mb-6' },
+          React.createElement('div', {
+            className: 'metric-card col-span-2 md:col-span-1',
+            style: { background: verdictBg[D.verdict] }
+          },
+            React.createElement('div', { className: 'text-xs text-slate-300 mb-1' }, 'VERDICT'),
+            React.createElement('div', { className: 'text-xl font-bold' }, D.verdict.replace('_', ' '))
+          ),
+          React.createElement('div', { className: 'metric-card' },
+            React.createElement('div', { className: 'text-xs text-slate-400 mb-1' }, 'DSCR'),
+            React.createElement('div', { className: 'text-xl font-bold', style: { color: D.dscr >= 1.5 ? '#4ade80' : D.dscr >= 1.25 ? '#fbbf24' : '#f87171' } }, fmtX(D.dscr))
+          ),
+          React.createElement('div', { className: 'metric-card' },
+            React.createElement('div', { className: 'text-xs text-slate-400 mb-1' }, 'Annual FCF'),
+            React.createElement('div', { className: 'text-xl font-bold text-green-400' }, fmtDollar(D.annual_fcf))
+          ),
+          React.createElement('div', { className: 'metric-card' },
+            React.createElement('div', { className: 'text-xs text-slate-400 mb-1' }, 'Product B % Equity'),
+            React.createElement('div', { className: 'text-xl font-bold', style: { color: D.product_b_pct_equity < 25 ? '#4ade80' : D.product_b_pct_equity < 30 ? '#fbbf24' : '#f87171' } }, fmtPct(D.product_b_pct_equity))
+          ),
+          React.createElement('div', { className: 'metric-card' },
+            React.createElement('div', { className: 'text-xs text-slate-400 mb-1' }, 'Equity Value'),
+            React.createElement('div', { className: 'text-xl font-bold text-blue-400' }, fmtDollar(D.equity_value))
+          )
+        ),
+
+        // Flags
+        D.flags && D.flags.length > 0 && React.createElement('div', { className: 'card mb-6 border-red-800' },
+          React.createElement('h3', { className: 'text-sm font-semibold text-red-400 mb-2' }, 'Flags'),
+          React.createElement('ul', { className: 'space-y-1' },
+            D.flags.map((f, i) => React.createElement('li', { key: i, className: 'text-sm text-red-300' }, '• ' + f))
+          )
+        ),
+
+        // Row 1: Capital Stack + Product B Timeline
+        React.createElement('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-6 mb-6' },
+          React.createElement(CapitalStackChart),
+          React.createElement(ProductBTimelineChart)
+        ),
+
+        // Row 2: FCF Waterfall + Scenario Table
+        React.createElement('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-6 mb-6' },
+          React.createElement(FCFWaterfallChart),
+          React.createElement(ScenarioChart)
+        ),
+
+        // Row 3: Portfolio Growth
+        React.createElement('div', { className: 'mb-6' },
+          React.createElement(PortfolioChart)
+        ),
+
+        // Row 4: Sensitivity Heatmap + Break-Even
+        React.createElement('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-6 mb-6' },
+          React.createElement(SensitivityHeatmap),
+          React.createElement('div', { className: 'card' },
+            React.createElement('h3', { className: 'text-lg font-semibold mb-4 text-slate-200' }, 'Break-Even Analysis'),
+            React.createElement('div', { className: 'space-y-3' },
+              [
+                ['Min EBITDA for DSCR ≥ 1.25', fmtDollar(D.break_even.min_ebitda)],
+                ['Min Growth for B Repayment', fmtPct(D.break_even.min_growth_pct)],
+                ['Max Product B Repayable', fmtDollar(D.break_even.max_product_b)],
+                ['Max Leverage (DSCR ≥ 1.25)', fmtX(D.break_even.max_leverage)],
+              ].map(([k, v]) =>
+                React.createElement('div', { key: k, className: 'flex justify-between border-b border-slate-700 pb-2' },
+                  React.createElement('span', { className: 'text-slate-400 text-sm' }, k),
+                  React.createElement('span', { className: 'font-semibold text-white' }, v)
+                )
+              )
+            )
+          )
+        ),
+
+        // Footer
+        React.createElement('div', { className: 'text-center text-slate-600 text-xs mt-8' },
+          'LSG Capital Stack Stress Testing Engine • Generated ' + new Date().toLocaleDateString()
+        )
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(Dashboard));
+  </script>
+</body>
+</html>

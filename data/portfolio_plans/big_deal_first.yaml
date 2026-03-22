@@ -1,0 +1,42 @@
+# Big Deal First: target_deal_large at month 3, then 2 smaller deals
+name: "Big Deal First"
+description: "Anchor with Regional Infrastructure Group at month 3, then add 2 smaller acquisitions"
+
+capital_config:
+  product_a_total: 8000000
+  product_b_total: 4000000
+  product_b_concentration_cap: 0.30
+
+deals:
+  - target_close_month: 3
+    ebitda: 2100000
+    purchase_multiple: 5.0
+    leverage: 3.5
+    seller_equity_percent: 20.0
+    product_b_amount: 2000000
+    product_a_amount: auto
+    expected_refi_month: 27
+    growth_rate: 0.10
+    company_name: "Regional Infrastructure Group"
+
+  - target_close_month: 12
+    ebitda: 650000
+    purchase_multiple: 4.0
+    leverage: 3.0
+    seller_equity_percent: 20.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 32
+    growth_rate: 0.08
+    company_name: "Ellis County Home Health"
+
+  - target_close_month: 18
+    ebitda: 780000
+    purchase_multiple: 4.0
+    leverage: 2.75
+    seller_equity_percent: 25.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 36
+    growth_rate: 0.05
+    company_name: "Precision HDD & Boring"

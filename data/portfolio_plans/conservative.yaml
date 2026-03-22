@@ -1,0 +1,75 @@
+# Conservative Portfolio Plan: 6 deals over 33 months (~2/year pace)
+name: "Conservative"
+description: "Six deals closed over 33 months at a measured 2-per-year pace"
+
+capital_config:
+  product_a_total: 5000000
+  product_b_total: 3000000
+  product_b_concentration_cap: 0.30
+
+deals:
+  - target_close_month: 1
+    ebitda: 650000
+    purchase_multiple: 4.0
+    leverage: 3.0
+    seller_equity_percent: 20.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 21
+    growth_rate: 0.08
+    company_name: "Ellis County Home Health"
+
+  - target_close_month: 7
+    ebitda: 780000
+    purchase_multiple: 4.0
+    leverage: 2.75
+    seller_equity_percent: 25.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 25
+    growth_rate: 0.05
+    company_name: "Precision HDD & Boring"
+
+  - target_close_month: 13
+    ebitda: 950000
+    purchase_multiple: 4.5
+    leverage: 3.0
+    seller_equity_percent: 15.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 33
+    growth_rate: 0.08
+    company_name: "Underground Utility Services"
+
+  - target_close_month: 19
+    ebitda: 700000
+    purchase_multiple: 4.0
+    leverage: 3.0
+    seller_equity_percent: 20.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 39
+    growth_rate: 0.08
+    company_name: "Midwest HVAC Services"
+
+  - target_close_month: 25
+    ebitda: 850000
+    purchase_multiple: 4.25
+    leverage: 3.0
+    seller_equity_percent: 20.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 45
+    growth_rate: 0.08
+    company_name: "Southeast Electrical Contractors"
+
+  - target_close_month: 33
+    ebitda: 600000
+    purchase_multiple: 4.0
+    leverage: 2.5
+    seller_equity_percent: 30.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 53
+    growth_rate: 0.05
+    company_name: "Tri-State Plumbing"

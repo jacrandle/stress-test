@@ -1,0 +1,97 @@
+# Aggressive Portfolio Plan: 8 deals over 24 months (3-4/year pace)
+name: "Aggressive"
+description: "Eight deals closed over 24 months at an accelerated 3-4 per year pace"
+
+capital_config:
+  product_a_total: 8000000
+  product_b_total: 5000000
+  product_b_concentration_cap: 0.30
+
+deals:
+  - target_close_month: 1
+    ebitda: 650000
+    purchase_multiple: 4.0
+    leverage: 3.0
+    seller_equity_percent: 20.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 21
+    growth_rate: 0.08
+    company_name: "Ellis County Home Health"
+
+  - target_close_month: 3
+    ebitda: 950000
+    purchase_multiple: 4.5
+    leverage: 3.0
+    seller_equity_percent: 15.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 23
+    growth_rate: 0.08
+    company_name: "Underground Utility Services"
+
+  - target_close_month: 6
+    ebitda: 780000
+    purchase_multiple: 4.0
+    leverage: 2.75
+    seller_equity_percent: 25.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 24
+    growth_rate: 0.05
+    company_name: "Precision HDD & Boring"
+
+  - target_close_month: 9
+    ebitda: 700000
+    purchase_multiple: 4.0
+    leverage: 3.0
+    seller_equity_percent: 20.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 29
+    growth_rate: 0.08
+    company_name: "Midwest HVAC Services"
+
+  - target_close_month: 12
+    ebitda: 1100000
+    purchase_multiple: 4.5
+    leverage: 3.25
+    seller_equity_percent: 15.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 32
+    growth_rate: 0.10
+    company_name: "Gulf Coast Contractors"
+
+  - target_close_month: 15
+    ebitda: 850000
+    purchase_multiple: 4.25
+    leverage: 3.0
+    seller_equity_percent: 20.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 35
+    growth_rate: 0.08
+    company_name: "Southeast Electrical Contractors"
+
+  - target_close_month: 18
+    ebitda: 600000
+    purchase_multiple: 4.0
+    leverage: 2.5
+    seller_equity_percent: 30.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 38
+    growth_rate: 0.05
+    company_name: "Tri-State Plumbing"
+
+  - target_close_month: 24
+    ebitda: 900000
+    purchase_multiple: 4.0
+    leverage: 3.0
+    seller_equity_percent: 20.0
+    product_b_amount: auto
+    product_a_amount: auto
+    expected_refi_month: 44
+    growth_rate: 0.08
+    company_name: "Appalachian Services Group"

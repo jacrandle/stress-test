@@ -1,0 +1,114 @@
+# LSG Pipeline Deal Templates
+# Four pre-loaded deals for stress testing
+
+ellis_county_hh:
+  company_name: "Ellis County Home Health"
+  ebitda: 650000
+  revenue: 4200000
+  purchase_multiple: 4.0
+  leverage_multiple: 3.0
+  senior_debt_rate: 0.08
+  senior_debt_amort: 10
+  seller_equity_percent: 20.0
+  seller_note_amount: 0
+  seller_note_rate: 0.06
+  seller_note_term: 7
+  product_b_amount: auto
+  product_b_rate: 0.13
+  product_b_term: 24
+  product_a_contribution: auto
+  maintenance_capex_pct: 0.10
+  tax_rate: 0.25
+  msa_fee: 100000
+  owner_split: 1.0
+  base_growth: 0.08
+  bear_growth: 0.0
+  stress_growth: -0.10
+  severe_stress: -0.20
+  refi_month: 20
+  refi_max_leverage: 3.5
+  refi_rate: 0.075
+
+underground_utility:
+  company_name: "Underground Utility Services"
+  ebitda: 950000
+  revenue: 5800000
+  purchase_multiple: 4.5
+  leverage_multiple: 3.0
+  senior_debt_rate: 0.085
+  senior_debt_amort: 10
+  seller_equity_percent: 15.0
+  seller_note_amount: 200000
+  seller_note_rate: 0.06
+  seller_note_term: 7
+  product_b_amount: auto
+  product_b_rate: 0.13
+  product_b_term: 24
+  product_a_contribution: auto
+  maintenance_capex_pct: 0.12
+  tax_rate: 0.25
+  msa_fee: 100000
+  owner_split: 1.0
+  base_growth: 0.08
+  bear_growth: 0.0
+  stress_growth: -0.10
+  severe_stress: -0.20
+  refi_month: 20
+  refi_max_leverage: 3.5
+  refi_rate: 0.075
+
+hdd_company:
+  company_name: "Precision HDD & Boring"
+  ebitda: 780000
+  revenue: 4900000
+  purchase_multiple: 4.0
+  leverage_multiple: 2.75
+  senior_debt_rate: 0.08
+  senior_debt_amort: 10
+  seller_equity_percent: 25.0
+  seller_note_amount: 0
+  seller_note_rate: 0.06
+  seller_note_term: 7
+  product_b_amount: auto
+  product_b_rate: 0.13
+  product_b_term: 24
+  product_a_contribution: auto
+  maintenance_capex_pct: 0.15
+  tax_rate: 0.25
+  msa_fee: 100000
+  owner_split: 1.0
+  base_growth: 0.05
+  bear_growth: 0.0
+  stress_growth: -0.10
+  severe_stress: -0.20
+  refi_month: 18
+  refi_max_leverage: 3.0
+  refi_rate: 0.075
+
+target_deal_large:
+  company_name: "Regional Infrastructure Group"
+  ebitda: 2100000
+  revenue: 12500000
+  purchase_multiple: 5.0
+  leverage_multiple: 3.5
+  senior_debt_rate: 0.08
+  senior_debt_amort: 10
+  seller_equity_percent: 20.0
+  seller_note_amount: 500000
+  seller_note_rate: 0.055
+  seller_note_term: 7
+  product_b_amount: 2000000
+  product_b_rate: 0.13
+  product_b_term: 24
+  product_a_contribution: auto
+  maintenance_capex_pct: 0.08
+  tax_rate: 0.25
+  msa_fee: 100000
+  owner_split: 1.0
+  base_growth: 0.10
+  bear_growth: 0.02
+  stress_growth: -0.05
+  severe_stress: -0.15
+  refi_month: 24
+  refi_max_leverage: 4.0
+  refi_rate: 0.07
