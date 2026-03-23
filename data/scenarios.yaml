@@ -1,0 +1,43 @@
+# Pre-defined stress scenarios for portfolio simulation
+
+base:
+  name: "Base Case"
+  description: "8% annual growth across all deals, all refis execute on schedule"
+  growth_rate: 0.08
+  refi_delay_months: 0
+  refi_leverage_haircut: 0.0
+  deals_affected: all
+
+conservative:
+  name: "Conservative"
+  description: "5% annual growth, refi leverage capped at 3.0x"
+  growth_rate: 0.05
+  refi_delay_months: 0
+  refi_leverage_haircut: 0.5
+  deals_affected: all
+
+stress:
+  name: "Stress"
+  description: "Flat revenue (0% growth), 3-month refi delays"
+  growth_rate: 0.0
+  refi_delay_months: 3
+  refi_leverage_haircut: 0.5
+  deals_affected: all
+
+severe:
+  name: "Severe"
+  description: "One deal experiences -20% revenue decline, others flat"
+  growth_rate: 0.0
+  refi_delay_months: 6
+  refi_leverage_haircut: 1.0
+  deals_affected: worst_one
+  worst_one_growth: -0.20
+
+catastrophic:
+  name: "Catastrophic"
+  description: "Two deals -20% decline, no refis for 12 months across portfolio"
+  growth_rate: -0.10
+  refi_delay_months: 12
+  refi_leverage_haircut: 1.5
+  deals_affected: worst_two
+  worst_two_growth: -0.20
